@@ -1,0 +1,81 @@
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { cn } from "@/lib/format";
+
+export const inputClass =
+  "h-11 rounded-[10px] border border-line-strong bg-white px-3 font-[inherit] text-charcoal outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20";
+
+type Variant = "primary" | "secondary" | "danger";
+
+const variants: Record<Variant, string> = {
+  primary: "bg-maroon text-ivory hover:bg-maroon-dark",
+  secondary: "border border-line-strong bg-white text-charcoal hover:bg-sand-light",
+  danger: "border border-line-strong bg-white text-alert hover:bg-alert-soft",
+};
+
+export function Button({
+  variant = "primary",
+  className,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+  return (
+    <button
+      {...props}
+      className={cn(
+        "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+        variants[variant],
+        className,
+      )}
+    />
+  );
+}
+
+export function Card({ className, children }: { className?: string; children: ReactNode }) {
+  return <section className={cn("rounded-card bg-white shadow-card", className)}>{children}</section>;
+}
+
+export type Tone = "jade" | "gold" | "sand" | "rose" | "alert";
+
+const tones: Record<Tone, string> = {
+  jade: "bg-jade-soft text-jade-ink",
+  gold: "bg-gold-soft text-gold-ink",
+  sand: "bg-sand text-muted",
+  rose: "bg-rose-soft text-maroon",
+  alert: "bg-alert-soft text-alert",
+};
+
+export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return (
+    <span className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap", tones[tone])}>
+      {children}
+    </span>
+  );
+}
+
+export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
+  return (
+    <header className="flex flex-wrap items-center gap-3">
+      <div className="min-w-[260px] flex-1">
+        <h1 className="text-[26px] font-bold text-maroon-dark">{title}</h1>
+        {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+      </div>
+      {children}
+    </header>
+  );
+}
+
+export function Spinner({ className, label = "Loading" }: { className?: string; label?: string }) {
+  return (
+    <span role="status" className={cn("inline-block size-8 animate-spin rounded-full border-[3px] border-maroon/15 border-t-maroon", className)}>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+export function Loading({ className, label = "Loading…" }: { className?: string; label?: string }) {
+  return (
+    <div className={cn("flex min-h-[320px] flex-col items-center justify-center gap-3 text-[13px] text-muted", className)}>
+      <Spinner label={label} />
+      <span aria-hidden="true">{label}</span>
+    </div>
+  );
+}

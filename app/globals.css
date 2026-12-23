@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Same palette as the chongdai host app (chongdai/app/globals.css). */
+@theme {
+  --color-maroon: #7a1f2b;
+  --color-maroon-dark: #5a1520;
+  --color-gold: #c9a24b;
+  --color-gold-light: #e3c277;
+  --color-gold-soft: #f3e6c8;
+  --color-gold-ink: #6e5418;
+  --color-ivory: #fbf6ee;
+  --color-charcoal: #2b2b2b;
+  --color-jade: #5e8c7a;
+  --color-jade-soft: #e4efea;
+  --color-jade-ink: #2f5a4a;
+  --color-rose-soft: #f6e3e0;
+  --color-alert: #c62828;
+  --color-alert-soft: #fdecec;
+  --color-muted: #5c5c5c;
+  --color-sand: #f1e8d8;
+  --color-sand-light: #f6efe2;
+  --color-line: #eadfcb;
+  --color-line-strong: #d9cfc0;
+  --radius-card: 12px;
+  --shadow-card: 0 0 0 1px var(--color-line), 0 1px 2px rgba(43, 43, 43, 0.04), 0 6px 18px -6px rgba(122, 31, 43, 0.08);
+  --shadow-lift: 0 0 0 1px var(--color-line-strong), 0 2px 4px rgba(43, 43, 43, 0.04), 0 16px 32px -10px rgba(122, 31, 43, 0.16);
+  --font-sans: var(--font-inter-face), var(--font-kantumruy-face), sans-serif;
+  --font-khmer: var(--font-kantumruy-face), sans-serif;
+  --font-serif: var(--font-playfair-face), serif;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+}
+
+:lang(km),
+.font-khmer {
+  line-height: 1.6;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
