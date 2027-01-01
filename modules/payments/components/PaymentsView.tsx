@@ -71,7 +71,7 @@ export async function PaymentsView({
                 <tr><td colSpan={6} className="px-4 py-10 text-center text-muted"><div className="font-semibold text-charcoal">No payments match</div><div className="mt-1 text-xs">Try another status or search.</div></td></tr>
               )}
               {rows.map((p) => (
-                <tr key={p.id} className={cn("relative border-t border-line first:border-t-0 transition-colors", p.id === selected?.id ? "bg-sand-light shadow-[inset_3px_0_0_var(--color-maroon)]" : "hover:bg-ivory")}>
+                <tr key={p.id} className={cn("relative border-t border-line first:border-t-0 transition-colors", p.id === selected?.id ? "bg-sand-light shadow-[inset_3px_0_0_var(--color-gold)]" : "hover:bg-ivory")}>
                   <td className="py-3.5 pr-2 pl-5">
                     <Link href={href({ status, q, id: p.id })} title={p.provider_ref} className="block max-w-[120px] truncate font-mono text-xs text-muted after:absolute after:inset-0 hover:text-maroon">{p.provider_ref}</Link>
                   </td>
@@ -97,15 +97,15 @@ export async function PaymentsView({
       </Card>
 
       {selected && (
-        <aside aria-label="Payment detail" className="sticky top-20 flex max-w-[400px] flex-[1_1_320px] flex-col gap-5 rounded-card bg-white p-5 shadow-lift ring-1 ring-line">
+        <aside aria-label="Payment detail" className="sticky top-6 flex max-w-[400px] flex-[1_1_320px] flex-col gap-5 glass rounded-card p-5 shadow-card">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold">Payment detail</h2>
             <Badge tone={PAYMENT_STATUS[selected.status].tone}>{PAYMENT_STATUS[selected.status].label}</Badge>
           </div>
           <div className="rounded-xl bg-linear-to-br from-maroon to-maroon-dark px-5 py-4 text-ivory shadow-sm">
-            <div className="text-[11px] font-semibold tracking-wider text-gold-soft/80 uppercase">Amount</div>
+            <div className="text-[11px] font-semibold tracking-wider text-ivory/85 uppercase">Amount</div>
             <div className="text-[34px] leading-tight font-bold tabular-nums">{paidAmount(selected)}</div>
-            <div className="text-[13px] text-gold-soft/80">{riel(selected.amount_khr)} · {PROVIDER_LABEL[selected.provider]}</div>
+            <div className="text-[13px] text-ivory/85">{riel(selected.amount_khr)} · {PROVIDER_LABEL[selected.provider]}</div>
           </div>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-[13px] [&_dt]:text-[11px] [&_dt]:font-semibold [&_dt]:tracking-wider [&_dt]:uppercase">
             <div className="col-span-2"><dt className="text-muted">Reference</dt><dd className="mt-1 rounded-lg bg-sand-light px-2.5 py-1.5 font-mono text-xs break-all select-all">{selected.provider_ref}</dd></div>
@@ -113,7 +113,7 @@ export async function PaymentsView({
               <dt className="text-muted">Invitation</dt>
               <dd className="mt-1 font-semibold">
                 {selected.invitation ? (
-                  <Link href={`/invitations?q=${selected.invitation.slug}`} className="text-maroon hover:text-maroon-dark">/i/{selected.invitation.slug}</Link>
+                  <Link href={`/invitations/${selected.invitation.id}`} className="text-maroon hover:text-maroon-dark">/i/{selected.invitation.slug}</Link>
                 ) : "—"}
               </dd>
             </div>
@@ -137,7 +137,7 @@ export async function PaymentsView({
           )}
 
           <div className="border-t border-line pt-3">
-            <PaymentActions key={`${selected.id}-${selected.status}`} id={selected.id} status={selected.status} />
+            <PaymentActions key={`${selected.id}-${selected.status}`} id={selected.id} status={selected.status} reference={selected.provider_ref} />
           </div>
         </aside>
       )}

@@ -1,19 +1,13 @@
 import Image from "next/image";
-import { cn } from "@/lib/format";
 
-export function Logo({ dark = true }: { dark?: boolean }) {
+/** The green logo; both versions are in the page so dark mode swaps them without a flash. */
+export function Logo() {
+  const logo = { width: 384, height: 136, unoptimized: true, priority: true };
   return (
     <div className="flex flex-col items-start gap-1">
-      <Image
-        src={dark ? "/brand/logo-horizontal-on-dark.svg" : "/brand/logo-horizontal-on-light.svg"}
-        alt="ចងដៃ Chongdai"
-        width={384}
-        height={136}
-        unoptimized
-        priority
-        className="h-10 w-auto"
-      />
-      <span className={cn("text-xs", dark ? "text-gold-light" : "text-gold-ink")}>Admin console</span>
+      <Image {...logo} src="/brand/logo-horizontal-green-on-light.svg" alt="ចងដៃ Chongdai" className="h-11 w-auto night:hidden" />
+      <Image {...logo} src="/brand/logo-horizontal-green-on-dark.svg" alt="ចងដៃ Chongdai" className="hidden h-11 w-auto night:block" />
+      <span className="pl-2 text-sm text-muted">Admin console</span>
     </div>
   );
 }

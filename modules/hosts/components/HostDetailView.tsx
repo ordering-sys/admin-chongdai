@@ -15,7 +15,7 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
 
 function SectionTitle({ title, count }: { title: string; count: number }) {
   return (
-    <h2 className="flex items-center gap-2 text-base font-semibold text-maroon-dark">
+    <h2 className="glass flex items-center gap-2 rounded-[18px] px-4 py-2.5 text-base font-semibold text-maroon-dark shadow-card">
       {title}
       <span className="rounded-full bg-sand-light px-2 text-xs font-semibold text-muted ring-1 ring-line">{count}</span>
     </h2>
@@ -30,7 +30,7 @@ export function HostDetailView({ d }: { d: HostDetail }) {
 
   return (
     <>
-      <Link href="/hosts" className="flex w-fit items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-maroon">
+      <Link href="/hosts" className="glass flex min-h-11 w-fit items-center gap-1.5 rounded-[18px] px-4 text-sm font-medium text-muted shadow-card transition-colors hover:text-maroon">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m15 18-6-6 6-6" />
         </svg>
@@ -38,14 +38,14 @@ export function HostDetailView({ d }: { d: HostDetail }) {
       </Link>
 
       <section className="flex flex-wrap items-center gap-5 rounded-card bg-linear-to-br from-maroon to-maroon-dark p-6 text-ivory shadow-lift">
-        <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-gold/90 text-2xl font-semibold uppercase text-maroon-dark ring-4 ring-white/15">
+        <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-gold text-2xl font-semibold uppercase text-on-gold ring-4 ring-white/15">
           {initial}
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold break-all">{d.profile.email ?? "No email"}</h1>
-          {d.profile.name && <p className="mt-0.5 text-gold-soft/85">{d.profile.name}</p>}
+          {d.profile.name && <p className="mt-0.5 text-ivory/85">{d.profile.name}</p>}
         </div>
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-[13px] sm:grid-cols-4 [&_dt]:text-[11px] [&_dt]:font-semibold [&_dt]:tracking-wider [&_dt]:text-gold-soft/70 [&_dt]:uppercase [&_dd]:mt-1">
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-[13px] sm:grid-cols-4 [&_dt]:text-[11px] [&_dt]:font-semibold [&_dt]:tracking-wider [&_dt]:text-ivory/80 [&_dt]:uppercase [&_dd]:mt-1">
           <div><dt>Joined</dt><dd>{shortDate(d.profile.created_at)}</dd></div>
           <div><dt>Last sign-in</dt><dd>{d.lastSignIn ? dateTime(d.lastSignIn) : "—"}</dd></div>
           <div><dt>Signs in with</dt><dd className="capitalize">{d.providers.join(", ") || "—"}</dd></div>
@@ -68,7 +68,7 @@ export function HostDetailView({ d }: { d: HostDetail }) {
           ) : (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
               {d.invitations.map((i) => (
-                <Link key={i.id} href={`/invitations?q=${i.slug}`} className="group flex flex-col gap-2 rounded-card bg-white p-4 shadow-lift ring-1 ring-line transition hover:-translate-y-0.5">
+                <Link key={i.id} href={`/invitations/${i.id}`} className="group flex flex-col gap-2 glass-flat rounded-[18px] p-4 shadow-card transition hover:-translate-y-0.5">
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold group-hover:text-maroon">{coupleName(i)}</div>

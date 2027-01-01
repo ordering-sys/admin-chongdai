@@ -4,8 +4,8 @@ import { Logo } from "@/modules/shell/components/Logo";
 export default function SignInPage() {
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="flex w-full max-w-sm flex-col gap-6 rounded-card bg-white p-8 shadow-lift">
-        <Logo dark={false} />
+      <div className="flex w-full max-w-sm flex-col gap-6 glass rounded-card p-8 shadow-lift">
+        <Logo />
         <div>
           <h1 className="text-xl font-bold text-maroon-dark">Sign in</h1>
           <p className="mt-1 text-muted">For Chongdai staff only.</p>

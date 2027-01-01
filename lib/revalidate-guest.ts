@@ -19,8 +19,12 @@ export async function revalidateGuestPlans(): Promise<boolean> {
   return postRevalidate({ plans: true });
 }
 
-async function postRevalidate(payload: { slugs?: string[]; plans?: boolean }): Promise<boolean> {
+/** Asks the host app to drop its cached list of home page templates. */
+export async function revalidateGuestTemplates(): Promise<boolean> {
+  return postRevalidate({ templates: true });
+}
 
+async function postRevalidate(payload: { slugs?: string[]; plans?: boolean; templates?: boolean }): Promise<boolean> {
   const base = (process.env.NEXT_PUBLIC_GUEST_SITE_URL ?? "").replace(/\/$/, "");
   const secret = process.env.ADMIN_REVALIDATE_SECRET;
   if (!base || !secret) {

@@ -33,7 +33,7 @@ function Chip({ to, on, children }: { to: string; on: boolean; children: React.R
 export function InvitationsView({ rows, filters, guestBaseUrl }: { rows: InvitationListItem[]; filters: InvitationFilters; guestBaseUrl: string }) {
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
+      <Card className="flex flex-wrap items-center gap-3 p-4">
         <nav aria-label="Filter by status" className="flex gap-1 rounded-full bg-sand-light p-1 ring-1 ring-line">
         <Chip to={href(filters, { status: "all" })} on={filters.status === "all"}>All</Chip>
         <Chip to={href(filters, { status: "live" })} on={filters.status === "live"}>Live</Chip>
@@ -52,47 +52,62 @@ export function InvitationsView({ rows, filters, guestBaseUrl }: { rows: Invitat
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="pointer-events-none absolute left-3.5 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input id="inv-q" name="q" defaultValue={filters.q} placeholder="Couple or slug" type="search" className={cn(inputClass, "h-9 w-64 rounded-full pr-4 pl-9")} />
         </form>
-      </div>
+      </Card>
 
       {rows.length === 0 && <Card className="p-10 text-center text-muted"><div className="font-semibold text-charcoal">No invitations match</div><div className="mt-1 text-[13px]">Try other filters or a different search.</div></Card>}
 
-      <section className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-5">
+      <section className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] gap-5">
         {rows.map((r) => {
           const status = r.purged ? { label: "Purged", tone: "sand" as const } : r.status === "live" ? { label: "Live", tone: "jade" as const } : r.paidTier ? { label: "Offline", tone: "alert" as const } : { label: "Draft", tone: "sand" as const };
           return (
-            <Card key={r.id} className={cn("relative flex flex-col gap-4 overflow-hidden p-5 pt-6 transition-shadow hover:shadow-lift", "before:absolute before:inset-x-0 before:top-0 before:h-1", status.tone === "jade" ? "before:bg-jade" : status.tone === "alert" ? "before:bg-alert" : "before:bg-line-strong")}>
-              <div className="flex items-start gap-3">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-base font-bold text-charcoal">{coupleName(r.names)}</div>
-                  <div className="mt-0.5 truncate font-mono text-xs text-maroon/70">/i/{r.slug}</div>
-                  <div className="mt-2.5 flex items-center gap-1.5 text-[13px] text-muted capitalize"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" className="shrink-0"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg><span className="truncate">
-                    {r.template?.event_type ?? "—"} · {r.eventDate ? shortDate(r.eventDate) : "No date yet"}
-                  </span></div>
-                  <div className="mt-1 flex items-center gap-1.5 text-[13px] text-muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" className="shrink-0"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg><span className="truncate">{maskEmail(r.email)} · {r.template?.name_en}</span></div>
+            <Card key={r.id} flat className="flex flex-col gap-4 p-4 transition-shadow hover:shadow-lift">
+              <div className="flex gap-4">
+                {/* The design's cover; a wedding and an engagement share one. A design without a picture shows the two rings. */}
+                <span
+                  aria-hidden="true"
+                  className={cn("aspect-[13/24] w-[78px] shrink-0 self-start rounded-xl bg-jade-soft bg-cover bg-center ring-1 ring-line", r.status !== "live" && "opacity-55 grayscale")}
+                  style={{ backgroundImage: `url(/openings/${r.templateId.replace(/-engagement$/, "")}.webp), url(/openings/plain.svg)` }}
+                />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex items-start gap-2">
+                    <h2 className="min-w-0 flex-1 text-[17px] leading-snug font-bold">
+                      <Link href={`/invitations/${r.id}`} className="line-clamp-2 break-words text-charcoal hover:text-maroon hover:underline hover:decoration-gold hover:underline-offset-4">{coupleName(r.names)}</Link>
+                    </h2>
+                    <Badge tone={status.tone}>{status.label}</Badge>
+                  </div>
+                  <p className="mt-1 text-sm text-charcoal">
+                    <span className="capitalize">{r.template?.event_type ?? "—"}</span> · {r.eventDate ? shortDate(r.eventDate) : "No date yet"}
+                  </p>
+                  <div className="mt-auto pt-2 text-[13px] leading-relaxed text-muted">
+                    <p className="truncate">{r.template?.name_en ?? "—"}</p>
+                    <p className="truncate">{maskEmail(r.email)}</p>
+                    <p className="truncate font-mono text-xs leading-relaxed">/i/{r.slug}</p>
+                  </div>
                 </div>
-                <Badge tone={status.tone}>{status.label}</Badge>
               </div>
-              <div className="grid grid-cols-3 divide-x divide-line rounded-xl bg-sand-light py-2.5 text-center text-[11px] font-medium tracking-wide text-muted uppercase">
-                <div><div className="text-lg font-bold normal-case tracking-normal text-charcoal tabular-nums">{r.views.toLocaleString()}</div>Opens</div>
-                <div><div className="text-lg font-bold normal-case tracking-normal text-charcoal tabular-nums">{r.rsvps.toLocaleString()}</div>Replies</div>
-                <div><div className={cn("text-lg font-bold normal-case tracking-normal capitalize", r.paidTier ? "text-gold-ink" : "text-muted")}>{r.paidTier ?? "Unpaid"}</div>Plan</div>
-              </div>
-              <div className="mt-auto flex flex-wrap gap-2">
+
+              <dl className="grid grid-cols-3 border-y border-line py-3 text-[13px]">
+                <div><dt className="text-muted">Opens</dt><dd className="text-lg leading-tight font-bold tabular-nums">{r.views.toLocaleString()}</dd></div>
+                <div><dt className="text-muted">Replies</dt><dd className="text-lg leading-tight font-bold tabular-nums">{r.rsvps.toLocaleString()}</dd></div>
+                <div><dt className="text-muted">Plan</dt><dd className={cn("text-lg leading-tight font-bold capitalize", r.paidTier === "premium" ? "text-gold-ink" : r.paidTier ? "text-charcoal" : "text-muted")}>{r.paidTier ?? "Unpaid"}</dd></div>
+              </dl>
+
+              <div className="mt-auto flex flex-wrap items-center gap-2">
+                <Link href={`/invitations/${r.id}`} className="flex h-10 items-center rounded-xl bg-maroon px-4 text-sm font-semibold text-ivory transition-colors hover:bg-maroon-dark">
+                  Details
+                </Link>
                 {r.status === "live" && (
-                  <a href={`${guestBaseUrl}/i/${r.slug}`} target="_blank" rel="noreferrer" className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-line-strong text-sm font-semibold text-maroon transition-colors hover:bg-sand-light">
+                  <a href={`${guestBaseUrl}/i/${r.slug}`} target="_blank" rel="noreferrer" aria-label={`Open the guest page of ${coupleName(r.names)}`} className="flex h-10 items-center gap-1.5 rounded-xl border border-line-strong px-3.5 text-sm font-semibold text-maroon transition-colors hover:bg-sand-light">
                     Open <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
                   </a>
                 )}
-                <Link href={`/payments?q=${r.slug}`} className="flex h-9 flex-1 items-center justify-center rounded-[10px] border border-line-strong text-sm font-semibold transition-colors hover:bg-sand-light">
-                  Payments
-                </Link>
-                <LiveToggle id={r.id} live={r.status === "live"} canRepublish={Boolean(r.paidTier && r.publishedAt && !r.purged)} />
+                <LiveToggle quiet id={r.id} live={r.status === "live"} canRepublish={Boolean(r.paidTier && r.publishedAt && !r.purged)} />
               </div>
             </Card>
           );
         })}
       </section>
-      {rows.length === 60 && <p className="text-center text-[13px] text-muted">Showing the 60 most recently edited. Search or filter to narrow down.</p>}
+      {rows.length === 60 && <Card className="px-5 py-3 text-center text-[13px] text-muted">Showing the 60 most recently edited. Search or filter to narrow down.</Card>}
     </>
   );
 }

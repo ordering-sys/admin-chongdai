@@ -1,134 +1,170 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Badge, Card } from "@/components/ui";
-import { coupleName, dateTime, maskEmail, paidAmount, usd } from "@/lib/format";
+import type { ReactNode } from "react";
+import { Badge, Button, Card, inputClass } from "@/components/ui";
+import { coupleName, dateTime, maskEmail, paidAmount } from "@/lib/format";
 import { PAYMENT_STATUS } from "@/modules/payments/lib/status";
 import type { Overview } from "../server/overview";
-import { ConversionRing, PlanDonut, RevenueChart, RevenueSparkline } from "./OverviewCharts";
+import { MoneyReceived } from "./MoneyReceived";
+import { NeedsChecking } from "./NeedsChecking";
+import { ConversionRing } from "./OverviewCharts";
 
-function Stat({ label, value, note, good, children }: { label: string; value: string; note: string; good?: boolean; children?: React.ReactNode }) {
+const names = (p: Overview["latest"][number]) => (p.invitation ? coupleName(p.invitation) : "Deleted invitation");
+
+export function OverviewView({ data }: { data: Overview }) {
   return (
-    <Card className="flex items-end justify-between gap-3 p-[18px]">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <span className="text-[13px] text-muted">{label}</span>
-        <span className="text-[28px] leading-tight font-bold tabular-nums">{value}</span>
-        <span className={good ? "text-[13px] text-jade-ink" : "text-[13px] text-muted"}>{note}</span>
+    <>
+      <div className="flex flex-wrap gap-6">
+        <MoneyReceived days={data.days} prevRevenue={data.prevRevenue} />
+        <NeedsChecking
+          items={data.queue.map((p) => ({ id: p.id, names: names(p), plan: p.plan, amount: paidAmount(p), reference: p.provider_ref, since: dateTime(p.created_at) }))}
+          total={data.stuckPayments}
+          draftsEventSoon={data.draftsEventSoon}
+        />
       </div>
-      {children && <div className="w-24 shrink-0">{children}</div>}
+
+      <Card className="px-6 py-4">
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-4 lg:grid-cols-4">
+          <Fact label="Live invitations" value={data.liveBasic + data.livePremium} note={`${data.livePremium} Premium, ${data.liveBasic} Basic`} />
+          <Fact label="Drafts" value={data.drafts} note="Not paid yet" />
+          <Fact label="Guest replies" value={data.rsvps} note={`30 days, ${data.views.toLocaleString("en-US")} opens`} />
+          <div className="flex items-center gap-3">
+            <ConversionRing value={data.conversion} />
+            <div>
+              <dt className="font-semibold">Paid share</dt>
+              <dd className="text-sm text-muted">of live invitations and drafts</dd>
+            </div>
+          </div>
+        </dl>
+      </Card>
+
+      <div className="flex flex-wrap items-start gap-6">
+        <LatestPayments rows={data.latest} />
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          <TopDesigns designs={data.topDesigns} />
+          <Activity rows={data.audit} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Fact({ label, value, note }: { label: string; value: number; note: string }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd>
+        <span className="block text-2xl leading-tight font-bold tabular-nums">{value.toLocaleString("en-US")}</span>
+        <span className="text-sm text-muted">{note}</span>
+      </dd>
+    </div>
+  );
+}
+
+function Heading({ title, href, link, children }: { title: string; href: string; link: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-4">
+      <div>
+        <h2 className="text-lg font-bold">{title}</h2>
+        {children}
+      </div>
+      <Link href={href} className="-my-1.5 flex min-h-11 items-center font-semibold text-maroon underline decoration-gold underline-offset-4">{link}</Link>
+    </div>
+  );
+}
+
+function LatestPayments({ rows }: { rows: Overview["latest"] }) {
+  const th = "border-b border-line py-2 pr-3 text-sm font-semibold text-muted";
+  const td = "border-t border-line py-2.5 pr-3";
+  return (
+    <Card className="flex min-w-0 flex-[1.65_1_420px] flex-col gap-4 p-6">
+      <Heading title="Latest payments" href="/payments" link="View all" />
+      <form action="/payments" className="flex gap-2">
+        <label className="sr-only" htmlFor="overview-q">Search payments</label>
+        <input id="overview-q" name="q" type="search" placeholder="Reference, link name or email" className={`${inputClass} min-w-0 flex-1`} />
+        <Button type="submit" variant="secondary">Search</Button>
+      </form>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] border-separate border-spacing-0 text-left tabular-nums">
+          <thead>
+            <tr>
+              <th scope="col" className={th}>Invitation</th>
+              <th scope="col" className={th}>Plan</th>
+              <th scope="col" className={th}>Amount</th>
+              <th scope="col" className={th}>Status</th>
+              <th scope="col" className={`${th} pr-0 text-right`}>Started</th>
+            </tr>
+          </thead>
+          <tbody className="[&>tr:first-child>*]:border-t-0">
+            {rows.length === 0 && (
+              <tr><td colSpan={5} className="py-8 text-center text-muted">No payments yet.</td></tr>
+            )}
+            {rows.map((p) => (
+              <tr key={p.id} className="transition-colors hover:bg-white">
+                <th scope="row" className={`${td} font-semibold`}>
+                  <Link href={`/payments?id=${p.id}`} className="block max-w-[260px]">
+                    <span className="block truncate hover:underline">{names(p)}</span>
+                    <span className="block truncate text-sm font-normal text-muted">{maskEmail(p.email)}</span>
+                  </Link>
+                </th>
+                <td className={`${td} capitalize`}>{p.plan}</td>
+                <td className={`${td} font-semibold whitespace-nowrap`}>{paidAmount(p)}</td>
+                <td className={td}><Badge tone={PAYMENT_STATUS[p.status].tone}>{PAYMENT_STATUS[p.status].label}</Badge></td>
+                <td className={`${td} pr-0 text-right whitespace-nowrap text-muted`}>{dateTime(p.created_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Card>
   );
 }
 
-function Alert({ tone, title, body, href }: { tone: "alert" | "gold" | "jade"; title: string; body: string; href?: string }) {
-  const bg = { alert: "bg-alert-soft", gold: "bg-gold-soft", jade: "bg-jade-soft" }[tone];
-  const dot = { alert: "bg-alert", gold: "bg-gold-ink", jade: "bg-jade-ink" }[tone];
-  const inner = (
-    <>
-      <span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-      <div className="flex-1">
-        <div className="font-semibold">{title}</div>
-        <div className="text-[13px] text-muted">{body}</div>
-      </div>
-    </>
+function TopDesigns({ designs }: { designs: Overview["topDesigns"] }) {
+  return (
+    <Card className="flex flex-col gap-4 p-6">
+      <Heading title="Most chosen designs" href="/templates" link="All designs">
+        <p className="text-muted">Published in the last 7 days</p>
+      </Heading>
+      {designs.length === 0 ? (
+        <p className="text-muted">No invitations published this week.</p>
+      ) : (
+        <ul className="grid grid-cols-4 gap-3">
+          {designs.map((d) => (
+            <li key={d.id} className="min-w-0 text-sm leading-snug">
+              {/* Copied from the host app's public/templates/openings. A design without a picture shows the plain tile. */}
+              <div className="relative aspect-[13/24] overflow-hidden rounded-xl bg-jade-soft">
+                <Image src={`/openings/${d.id}.webp`} alt="" fill unoptimized sizes="100px" className="object-cover" />
+              </div>
+              <p className="mt-2 text-xl font-bold tabular-nums">{d.count}</p>
+              <p className="break-words">{d.name}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
-  const cls = `flex items-center gap-3 rounded-[10px] p-3 ${bg}`;
-  return href ? <Link href={href} className={`${cls} hover:brightness-95`}>{inner}</Link> : <div className={cls}>{inner}</div>;
 }
 
-export function OverviewView({ data }: { data: Overview }) {
-  const change = data.prevRevenue ? Math.round(((data.revenue - data.prevRevenue) / data.prevRevenue) * 100) : null;
-
+function Activity({ rows }: { rows: Overview["audit"] }) {
   return (
-    <>
-      <section aria-label="Key numbers" className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-        <Stat
-          label="Revenue, last 30 days"
-          value={usd(data.revenue)}
-          note={change === null ? `${data.paidCount} payments` : `${change >= 0 ? "+" : ""}${change}% vs prior 30 days`}
-          good={change !== null && change >= 0}
-        >
-          <RevenueSparkline days={data.days} />
-        </Stat>
-        <Stat label="Live invitations" value={String(data.liveBasic + data.livePremium)} note={`Basic ${data.liveBasic} · Premium ${data.livePremium}`} />
-        <Stat label="Drafts in progress" value={String(data.drafts)} note="Share of invitations paid">
-          <div className="flex justify-end"><ConversionRing value={data.conversion} /></div>
-        </Stat>
-        <Stat label="Guest replies, last 30 days" value={data.rsvps.toLocaleString()} note={`${data.views.toLocaleString()} invitation opens`} />
-      </section>
-
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-4">
-        <Card className="flex flex-col gap-4 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold">Revenue by day</h2>
-            <span className="flex gap-3 text-xs text-muted">
-              <span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-maroon" />Premium</span>
-              <span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-gold" />Basic</span>
-            </span>
-          </div>
-          <div role="img" aria-label={`Daily revenue for the last 30 days, ${usd(data.revenue)} in total`}>
-            <RevenueChart days={data.days} />
-          </div>
-        </Card>
-
-        <div className="flex flex-col gap-4">
-          <Card className="flex flex-col gap-4 p-5">
-            <h2 className="text-base font-semibold">Live invitations by plan</h2>
-            <PlanDonut basic={data.liveBasic} premium={data.livePremium} />
-          </Card>
-        <Card className="flex flex-1 flex-col gap-3 p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">Needs attention</h2>
-            <Link href="/payments?status=pending" className="text-[13px] font-semibold text-maroon hover:text-maroon-dark">Open queue</Link>
-          </div>
-          {data.stuckPayments > 0 && (
-            <Alert tone="alert" href="/payments?status=pending" title={`${data.stuckPayments} KHQR payment${data.stuckPayments === 1 ? "" : "s"} pending over 15 min`} body="Bakong didn't confirm. Check, then mark paid or expired." />
-          )}
-          {data.draftsEventSoon > 0 && (
-            <Alert tone="gold" href="/invitations?status=draft&soon=1" title={`${data.draftsEventSoon} unpaid draft${data.draftsEventSoon === 1 ? "" : "s"} with an event in the next 7 days`} body="These hosts may need help publishing." />
-          )}
-          {data.stuckPayments === 0 && data.draftsEventSoon === 0 && (
-            <Alert tone="jade" title="Nothing waiting" body="No stuck payments and no urgent drafts." />
-          )}
-        </Card>
-        </div>
-      </div>
-
-      <Card className="flex flex-col gap-3 p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">Latest payments</h2>
-          <Link href="/payments" className="text-[13px] font-semibold text-maroon hover:text-maroon-dark">View all</Link>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse">
-            <thead>
-              <tr className="text-left text-xs tracking-wide text-muted uppercase">
-                <th className="px-2 py-2.5 font-semibold">Invitation</th>
-                <th className="px-2 py-2.5 font-semibold">Host</th>
-                <th className="px-2 py-2.5 font-semibold">Plan</th>
-                <th className="px-2 py-2.5 font-semibold">Amount</th>
-                <th className="px-2 py-2.5 font-semibold">Status</th>
-                <th className="px-2 py-2.5 font-semibold">Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.latest.length === 0 && (
-                <tr><td colSpan={6} className="px-2 py-6 text-center text-muted">No payments yet.</td></tr>
-              )}
-              {data.latest.map((p) => (
-                <tr key={p.id} className="border-t border-line transition-colors hover:bg-sand-light">
-                  <td className="px-2 py-3 font-semibold">
-                    <Link href={`/payments?id=${p.id}`} className="hover:text-maroon">{p.invitation ? coupleName(p.invitation) : "Deleted invitation"}</Link>
-                  </td>
-                  <td className="px-2 py-3 text-muted">{maskEmail(p.email)}</td>
-                  <td className="px-2 py-3 capitalize">{p.plan}</td>
-                  <td className="px-2 py-3">{paidAmount(p)}</td>
-                  <td className="px-2 py-3"><Badge tone={PAYMENT_STATUS[p.status].tone}>{PAYMENT_STATUS[p.status].label}</Badge></td>
-                  <td className="px-2 py-3 text-muted">{dateTime(p.created_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-    </>
+    <Card className="flex flex-col gap-3 p-6">
+      <Heading title="Activity log" href="/audit" link="View all">
+        <p className="text-muted">Admin changes and their reasons</p>
+      </Heading>
+      {rows.length === 0 ? (
+        <p className="text-muted">No admin changes yet.</p>
+      ) : (
+        <ol className="divide-y divide-line">
+          {rows.map((a) => (
+            <li key={a.id} className="py-2.5 first:pt-0 last:pb-0">
+              <p className="font-semibold first-letter:uppercase">{a.action.replaceAll("_", " ")}</p>
+              {a.reason && <p className="break-words">“{a.reason}”</p>}
+              <p className="truncate text-sm text-muted">{a.admin_email} · {dateTime(a.created_at)}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Card>
   );
 }

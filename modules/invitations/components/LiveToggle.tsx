@@ -2,9 +2,11 @@
 
 import { useActionState, useState } from "react";
 import { Button, inputClass } from "@/components/ui";
+import { cn } from "@/lib/format";
 import { setInvitationLive, type ActionState } from "../server/actions";
 
-export function LiveToggle({ id, live, canRepublish }: { id: string; live: boolean; canRepublish: boolean }) {
+/** `quiet`: a plain text button at the end of a card's action row, where it isn't the main thing to do. */
+export function LiveToggle({ id, live, canRepublish, quiet }: { id: string; live: boolean; canRepublish: boolean; quiet?: boolean }) {
   const [state, formAction, pending] = useActionState(setInvitationLive, {} as ActionState);
   const [open, setOpen] = useState(false);
 
@@ -13,9 +15,19 @@ export function LiveToggle({ id, live, canRepublish }: { id: string; live: boole
   if (!open) {
     return (
       <>
-        <Button variant={live ? "danger" : "secondary"} className="h-9 flex-1 text-sm" onClick={() => setOpen(true)}>
-          {live ? "Unpublish" : "Republish"}
-        </Button>
+        {quiet ? (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className={cn("ml-auto h-10 cursor-pointer rounded-xl px-3 text-sm font-semibold transition-colors", live ? "text-alert hover:bg-alert-soft" : "text-maroon hover:bg-sand-light")}
+          >
+            {live ? "Unpublish" : "Republish"}
+          </button>
+        ) : (
+          <Button variant={live ? "danger" : "secondary"} className="flex-1 text-sm" onClick={() => setOpen(true)}>
+            {live ? "Unpublish" : "Republish"}
+          </Button>
+        )}
         {state.ok && <p role="status" className="basis-full text-[13px] text-jade-ink">{state.message}</p>}
       </>
     );

@@ -32,7 +32,7 @@ function Field({ label, name, defaultValue, lang, placeholder }: { label: string
   return (
     <label className="flex flex-col gap-1 text-[13px] text-muted">
       {label}
-      <input name={name} defaultValue={defaultValue} lang={lang} placeholder={placeholder} required className={cn(inputClass, "h-10", lang === "km" && "font-khmer")} />
+      <input name={name} defaultValue={defaultValue} lang={lang} placeholder={placeholder} required className={cn(inputClass, lang === "km" && "font-khmer")} />
     </label>
   );
 }
@@ -69,6 +69,28 @@ export function SongForm({ track, onDone }: { track?: TrackItem; onDone?: () => 
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="path" value={path} />
+      {/* The file input covers the box, so a click and a dropped file both reach it. */}
+      <div className="relative flex items-center gap-3 rounded-[18px] border-2 border-dashed border-line-strong bg-sand-light p-4 transition-colors hover:border-gold has-[:focus-visible]:border-gold">
+        <span aria-hidden="true" className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl", path && !upload.busy ? "bg-jade-soft text-jade-ink" : "bg-maroon text-ivory")}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d={path && !upload.busy ? "m5 12.5 4.5 4.5L19 7.5" : "M12 16V4m-5 5 5-5 5 5M4 20h16"} />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">{track ? "Replace the audio file (optional)" : "Choose or drop an audio file"}</p>
+          <p role="status" className={cn("truncate text-[13px]", path && !upload.busy ? "text-jade-ink" : "text-muted")}>
+            {upload.busy ? `Uploading ${upload.name}…` : path ? `Uploaded ${upload.name ?? "file"}` : "MP3, M4A, AAC or OGG, up to 15 MB"}
+          </p>
+        </div>
+        <input
+          type="file"
+          accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,.mp3,.m4a,.aac,.ogg"
+          onChange={(e) => onFile(e.target.files?.[0])}
+          aria-label={track ? "Replace the audio file" : "Audio file"}
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
+        />
+      </div>
+      {upload.error && <p role="alert" className="text-[13px] text-alert">{upload.error}</p>}
       {track ? (
         <input type="hidden" name="id" value={track.id} />
       ) : (
@@ -80,24 +102,10 @@ export function SongForm({ track, onDone }: { track?: TrackItem; onDone?: () => 
         <Field label="Style (Khmer)" name="style_km" lang="km" defaultValue={track?.style_km} />
         <Field label="Style (English)" name="style_en" defaultValue={track?.style_en} />
       </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-[13px] text-muted">
-          Duration
-          <input name="duration" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="3:05" required className={cn(inputClass, "h-10 w-24")} />
-        </label>
-        <label className="flex min-w-0 flex-1 flex-col gap-1 text-[13px] text-muted">
-          {track ? "Replace the audio file (optional)" : "Audio file (MP3, M4A, AAC or OGG, up to 15 MB)"}
-          <input
-            type="file"
-            accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,.mp3,.m4a,.aac,.ogg"
-            onChange={(e) => onFile(e.target.files?.[0])}
-            className="text-[13px] text-charcoal file:mr-3 file:h-10 file:cursor-pointer file:rounded-[10px] file:border file:border-line-strong file:bg-white file:px-3 file:font-semibold"
-          />
-        </label>
-      </div>
-      {upload.busy && <p className="text-[13px] text-muted">Uploading {upload.name}…</p>}
-      {path && !upload.busy && <p className="text-[13px] text-jade-ink">Uploaded {upload.name}.</p>}
-      {upload.error && <p role="alert" className="text-[13px] text-alert">{upload.error}</p>}
+      <label className="flex flex-col gap-1 self-start text-[13px] text-muted">
+        Duration
+        <input name="duration" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="3:05" required className={cn(inputClass, "w-28")} />
+      </label>
       {track && path && track.used > 0 && (
         <p className="text-[13px] text-gold-ink">The {track.used} invitation{track.used === 1 ? "" : "s"} using this song will switch to the new file.</p>
       )}

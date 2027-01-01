@@ -43,7 +43,7 @@ function Field({
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-ink/80">{title}</legend>
+      <legend className="mb-3 text-[13px] font-semibold text-gold-ink">{title}</legend>
       <div className="grid grid-cols-2 gap-3">{children}</div>
     </fieldset>
   );
@@ -56,8 +56,8 @@ export function PlanForm({ plan }: { plan: PlanRow }) {
     <form
       action={action}
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-card bg-white",
-        premium ? "shadow-[0_0_0_1px_var(--color-gold),0_10px_28px_-12px_rgba(122,31,43,0.25)]" : "shadow-card",
+        "relative flex flex-col glass overflow-hidden rounded-card",
+        premium ? "shadow-[0_0_0_1px_var(--color-gold),0_24px_48px_-28px_var(--glass-shade)]" : "shadow-card",
       )}
     >
       <input type="hidden" name="tier" value={plan.tier} />

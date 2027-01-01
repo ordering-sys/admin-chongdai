@@ -26,10 +26,10 @@ export function NavLinks({ pendingCount }: { pendingCount?: number }) {
 // Pathname-free list for Suspense fallbacks: usePathname() there would block prerendering.
 export function NavList({ pathname, pendingCount }: { pathname: string | null; pendingCount?: number }) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {groups.map((group) => (
         <div key={group}>
-          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold/70">{group}</p>
+          <p className="px-3.5 pb-1 text-[13px] text-muted">{group}</p>
           <ul className="flex flex-col gap-0.5">
             {items
               .filter((item) => item.group === group)
@@ -41,10 +41,10 @@ export function NavList({ pathname, pendingCount }: { pathname: string | null; p
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                        "group flex min-h-11 items-center gap-3 rounded-[14px] px-3.5 font-medium transition-colors",
                         active
-                          ? "bg-white/10 font-semibold text-ivory before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-gold"
-                          : "text-gold-soft/80 hover:bg-white/5 hover:text-ivory",
+                          ? "bg-maroon font-semibold text-ivory"
+                          : "text-maroon hover:bg-white",
                       )}
                     >
                       <svg
@@ -57,14 +57,14 @@ export function NavList({ pathname, pendingCount }: { pathname: string | null; p
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         aria-hidden="true"
-                        className={cn("shrink-0", active ? "text-gold-light" : "text-gold-soft/60 group-hover:text-gold-light")}
+                        className={cn("shrink-0", active ? "text-gold-light" : "text-muted")}
                       >
                         {item.icon}
                       </svg>
                       {item.label}
                       {item.href === "/payments" && pendingCount ? (
                         <span
-                          className="ml-auto min-w-5 rounded-full bg-gold px-1.5 text-center text-[11px] font-bold leading-5 text-maroon-dark"
+                          className="ml-auto min-w-5 rounded-full bg-gold px-1.5 text-center text-[13px] font-bold leading-6 text-on-gold"
                           aria-label={`${pendingCount} pending`}
                         >
                           {pendingCount}

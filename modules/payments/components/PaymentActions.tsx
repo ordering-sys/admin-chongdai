@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useState, useTransition } from "react";
 import { Button, inputClass } from "@/components/ui";
 import type { PaymentStatus } from "@/lib/supabase/database.types";
-import { updatePayment, type ActionState } from "../server/actions";
+import { checkPayment, updatePayment, type ActionState } from "../server/actions";
 
 type Action = "mark_paid" | "mark_expired" | "refund";
 
@@ -19,9 +20,27 @@ const HELP: Record<Action, string> = {
   refund: "Marks the payment refunded. Send the money back yourself; the invitation stays live until you unpublish it.",
 };
 
-export function PaymentActions({ id, status }: { id: string; status: PaymentStatus }) {
+export function PaymentActions({ id, status, reference }: { id: string; status: PaymentStatus; reference: string }) {
   const [state, formAction, pending] = useActionState(updatePayment, {} as ActionState);
   const [chosen, setChosen] = useState<Action | null>(null);
+  const router = useRouter();
+  const [checking, startCheck] = useTransition();
+  const [checkError, setCheckError] = useState("");
+
+  function check() {
+    setCheckError("");
+    startCheck(async () => {
+      try {
+        const result = await checkPayment(id);
+        if (result.ok) {
+          // Under a "Pending" filter the paid row would vanish, so show this payment by its reference.
+          router.replace(`/payments?${new URLSearchParams({ q: reference, id })}`);
+        } else setCheckError(result.error ?? "Couldn't complete the check.");
+      } catch {
+        setCheckError("Couldn't complete the check. Reload this page to see the current status.");
+      }
+    });
+  }
 
   const available: Action[] =
     status === "pending" ? ["mark_paid", "mark_expired"] : status === "expired" ? ["mark_paid"] : status === "paid" ? ["refund"] : [];
@@ -30,10 +49,17 @@ export function PaymentActions({ id, status }: { id: string; status: PaymentStat
 
   return (
     <div className="flex flex-col gap-3">
+      {!chosen && (status === "pending" || status === "expired") && (
+        <div className="flex flex-col gap-1.5">
+          <Button type="button" onClick={check} disabled={checking}>{checking ? "Asking Bakong…" : "Check with Bakong"}</Button>
+          <p className="text-[13px] text-muted">If the money arrived, the invitation goes online.</p>
+          {checkError && <p role="alert" className="text-[13px] text-alert">{checkError}</p>}
+        </div>
+      )}
       {!chosen && (
         <div className="flex gap-2">
           {available.map((a) => (
-            <Button key={a} variant={a === "refund" ? "danger" : a === "mark_paid" ? "primary" : "secondary"} className="flex-1" onClick={() => setChosen(a)}>
+            <Button key={a} variant={a === "refund" ? "danger" : "secondary"} className="flex-1" disabled={checking} onClick={() => setChosen(a)}>
               {LABEL[a]}
             </Button>
           ))}

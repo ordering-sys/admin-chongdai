@@ -8,9 +8,9 @@ import { TopbarAccount } from "@/modules/shell/components/TopbarAccount";
 export default function AdminLayout({ children }: LayoutProps<"/">) {
   return (
     <MobileNavProvider>
-      <div className="flex min-h-screen flex-col md:flex-row">
+      <div className="mx-auto flex min-h-screen max-w-[1560px] flex-col gap-4 p-3 md:flex-row md:items-start md:gap-6 md:p-6">
         <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
           <Topbar
             account={
               <Suspense fallback={<Spinner className="size-6 border-2" />}>
@@ -18,7 +18,7 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
               </Suspense>
             }
           />
-          <main className="flex min-w-0 flex-1 flex-col gap-6 px-4 py-7 md:px-8">{children}</main>
+          <main className="flex min-w-0 flex-1 flex-col gap-6">{children}</main>
         </div>
       </div>
     </MobileNavProvider>

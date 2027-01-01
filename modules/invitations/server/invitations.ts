@@ -58,6 +58,7 @@ export async function listInvitations(f: InvitationFilters) {
       purged: Boolean(r.purged_at),
       updatedAt: r.updated_at,
       names: { bride_en: r.bride_en, groom_en: r.groom_en, bride_km: r.bride_km, groom_km: r.groom_km },
+      templateId: r.template_id,
       template: t as { name_en: string; event_type: EventType; tier: string } | undefined,
       rsvps: countOf(r.rsvps),
       views: countOf(r.views),

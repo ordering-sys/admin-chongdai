@@ -12,7 +12,7 @@ async function OverviewContent() {
 export default function OverviewPage() {
   return (
     <>
-      <PageHeader title="Overview" subtitle="The last 30 days across every invitation. Times are Cambodia time." />
+      <PageHeader title="Overview" subtitle="Payments and invitations at a glance. Times are Cambodia time." />
       <Suspense fallback={<Loading />}>
         <OverviewContent />
       </Suspense>

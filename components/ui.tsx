@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/format";
 
 export const inputClass =
-  "h-11 rounded-[10px] border border-line-strong bg-white px-3 font-[inherit] text-charcoal outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20";
+  "h-11 rounded-[14px] border border-line-strong bg-white px-3 font-[inherit] text-charcoal";
 
 type Variant = "primary" | "secondary" | "danger";
 
@@ -21,7 +21,7 @@ export function Button({
     <button
       {...props}
       className={cn(
-        "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex h-11 cursor-pointer items-center justify-center rounded-[14px] px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
         variants[variant],
         className,
       )}
@@ -29,8 +29,9 @@ export function Button({
   );
 }
 
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <section className={cn("rounded-card bg-white shadow-card", className)}>{children}</section>;
+/** A frosted panel. `flat` is for lists of many cards, where a blur on each would slow scrolling. */
+export function Card({ className, flat, children }: { className?: string; flat?: boolean; children: ReactNode }) {
+  return <section className={cn("rounded-card shadow-card", flat ? "glass-flat" : "glass", className)}>{children}</section>;
 }
 
 export type Tone = "jade" | "gold" | "sand" | "rose" | "alert";
@@ -53,10 +54,10 @@ export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
 
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center gap-3">
-      <div className="min-w-[260px] flex-1">
+    <header className="glass flex flex-wrap items-center gap-3 rounded-card px-6 py-4 shadow-card">
+      <div className="min-w-[220px] flex-1">
         <h1 className="text-[26px] font-bold text-maroon-dark">{title}</h1>
-        {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+        {subtitle && <p className="text-muted">{subtitle}</p>}
       </div>
       {children}
     </header>
@@ -65,7 +66,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
 
 export function Spinner({ className, label = "Loading" }: { className?: string; label?: string }) {
   return (
-    <span role="status" className={cn("inline-block size-8 animate-spin rounded-full border-[3px] border-maroon/15 border-t-maroon", className)}>
+    <span role="status" className={cn("inline-block size-8 animate-spin rounded-full border-[3px] border-line border-t-gold", className)}>
       <span className="sr-only">{label}</span>
     </span>
   );
@@ -73,7 +74,7 @@ export function Spinner({ className, label = "Loading" }: { className?: string; 
 
 export function Loading({ className, label = "Loading…" }: { className?: string; label?: string }) {
   return (
-    <div className={cn("flex min-h-[320px] flex-col items-center justify-center gap-3 text-[13px] text-muted", className)}>
+    <div className={cn("glass flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-card text-[13px] text-muted shadow-card", className)}>
       <Spinner label={label} />
       <span aria-hidden="true">{label}</span>
     </div>
