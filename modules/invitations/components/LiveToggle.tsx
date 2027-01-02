@@ -19,7 +19,7 @@ export function LiveToggle({ id, live, canRepublish, quiet }: { id: string; live
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className={cn("ml-auto h-10 cursor-pointer rounded-xl px-3 text-sm font-semibold transition-colors", live ? "text-alert hover:bg-alert-soft" : "text-maroon hover:bg-sand-light")}
+            className={cn("ml-auto h-9 cursor-pointer rounded-[10px] px-2.5 text-[13px] font-semibold transition-colors", live ? "text-alert hover:bg-alert-soft" : "text-maroon hover:bg-sand-light")}
           >
             {live ? "Unpublish" : "Republish"}
           </button>

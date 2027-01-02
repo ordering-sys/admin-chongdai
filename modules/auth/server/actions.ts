@@ -1,8 +1,18 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getAdminSession, isAdminEmail } from "@/lib/auth/admin";
+import { getAdmin, getAdminSession, isAdminEmail, type Admin } from "@/lib/auth/admin";
+import { writeAudit } from "@/lib/audit";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+
+/** Signing in or out must work even when it can't be logged. */
+async function logSession(admin: Admin, action: "sign_in" | "sign_out") {
+  try {
+    await writeAudit(admin, { action, targetType: "admin", targetId: admin.id });
+  } catch (e) {
+    console.error(e);
+  }
+}
 
 export type SignInState = { email: string; error?: string };
 
@@ -73,11 +83,14 @@ export async function verifyCode(_prev: CodeState, form: FormData): Promise<Code
     console.error("admin 2FA check failed:", error.status, error.code, error.message);
     return { error: "Couldn't check the code. Try again in a minute." };
   }
+  await logSession(session.admin, "sign_in");
   redirect("/");
 }
 
 export async function signOut() {
   const supabase = await getSupabaseServerClient();
+  const admin = await getAdmin();
   await supabase.auth.signOut();
+  if (admin) await logSession(admin, "sign_out");
   redirect("/signin");
 }

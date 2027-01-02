@@ -202,8 +202,25 @@ export type AdminAuditRow = {
   id: number;
   admin_email: string;
   action: string;
-  target_type: "payment" | "invitation" | "plan" | "template" | "music_track";
+  target_type: "payment" | "invitation" | "plan" | "template" | "music_track" | "admin";
   target_id: string;
+  reason: string | null;
+  details: Json;
+  created_at: string;
+};
+
+/** One line of the view activity_feed: admin_audit_log and the host app's activity_log together. */
+export type ActivityFeedRow = {
+  id: string;
+  actor: "admin" | "host" | "guest" | "system";
+  /** The staff member, or the host the activity belongs to. */
+  email: string | null;
+  action: string;
+  target_type: string;
+  target_id: string;
+  label: string;
+  /** Null when it isn't about an invitation, or that invitation is gone. */
+  invitation_id: string | null;
   reason: string | null;
   details: Json;
   created_at: string;
@@ -241,7 +258,7 @@ export type Database = {
       >;
       admin_audit_log: Table<AdminAuditRow, Omit<AdminAuditRow, "id" | "created_at" | "details" | "reason"> & Partial<AdminAuditRow>>;
     };
-    Views: { [_ in never]: never };
+    Views: { activity_feed: { Row: ActivityFeedRow; Relationships: [] } };
     Functions: {
       get_published_invitation: { Args: { p_slug: string }; Returns: Json };
       mark_payment_paid: {

@@ -13,13 +13,13 @@ Staff console for the Chongdai invitation app (`../chongdai`). It uses the same 
 | `/hosts` | Hosts with live and draft counts and money paid, search by email or name. Detail: last sign-in, sign-in method, their invitations and payments (read-only) |
 | `/templates` | Edit plan prices and limits; choose which designs the public home page shows (first, under "Show all", or hidden); show or hide templates in the host's picker |
 | `/music` | Built-in songs: preview, add (uploads to the public `songs` bucket), edit, replace the file (moves invitations using it), reorder, show or hide, delete if unused |
-| `/audit` | Every manual change: who, what, when, why |
+| `/audit` | Activity log: what staff did here (who, what, why) and what hosts and guests did in the host app (sign-ins, invitations, payments, replies), filter by who, search by email, slug, ref or action |
 | `/signin` | Email and password, only for emails in `ADMIN_EMAILS` |
 | `/signin/verify` | Second step: the 6-digit code from an authenticator app. The first sign-in sets the app up (QR code) |
 
 ## Setup
 
-1. Apply `chongdai/supabase/migrations/20261208090000_admin_audit_log.sql` and `20261208100000_admin_audit_music.sql` to the database.
+1. Apply `chongdai/supabase/migrations/20261208090000_admin_audit_log.sql` and `20261208100000_admin_audit_music.sql` and `20270102140000_activity_log.sql` to the database.
 2. Copy `.env.example` to `.env` and fill it in. Each email in `ADMIN_EMAILS` needs an existing Supabase Auth account (admins can't sign up here).
 3. `npm install`, then `npm run dev` (runs on port 3000; use `npm run dev -- -p 3001` alongside the host app).
 

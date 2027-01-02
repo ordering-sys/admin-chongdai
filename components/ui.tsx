@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/format";
 
@@ -49,6 +50,22 @@ export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
     <span className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap", tones[tone])}>
       {children}
     </span>
+  );
+}
+
+/** A filter link in a row of them; `on` is the chosen one. */
+export function Chip({ to, on, children }: { to: string; on: boolean; children: ReactNode }) {
+  return (
+    <Link
+      href={to}
+      aria-current={on ? "page" : undefined}
+      className={cn(
+        "flex h-8 items-center rounded-full px-3.5 text-[13px] font-semibold transition-colors",
+        on ? "bg-maroon text-ivory shadow-sm" : "text-muted hover:bg-white hover:text-charcoal",
+      )}
+    >
+      {children}
+    </Link>
   );
 }
 

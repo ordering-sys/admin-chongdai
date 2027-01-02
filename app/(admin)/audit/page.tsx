@@ -1,62 +1,28 @@
 import { Suspense } from "react";
-import { Card, PageHeader, Loading } from "@/components/ui";
+import { PageHeader, Loading } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/admin";
-import { dateTime } from "@/lib/format";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { ActivityView } from "@/modules/audit/components/ActivityView";
+import { ACTORS, listActivity, type ActivityFilters } from "@/modules/audit/server/activity";
 
-async function AuditContent() {
+type Search = Promise<{ who?: string; q?: string; page?: string }>;
+
+async function AuditContent({ searchParams }: { searchParams: Search }) {
   await requireAdmin();
-  const { data, error } = await getSupabaseAdminClient()
-    .from("admin_audit_log")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(200);
-
-  if (error) {
-    return (
-      <Card className="p-6 text-alert">
-        Couldn&apos;t read the audit log: {error.message}. Has the admin_audit_log migration been applied?
-      </Card>
-    );
-  }
-
-  return (
-    <Card className="overflow-x-auto p-5">
-      <table className="w-full min-w-[760px] border-collapse">
-        <thead>
-          <tr className="text-left text-xs tracking-wide text-muted uppercase">
-            <th className="px-2 py-2.5 font-semibold">When</th>
-            <th className="px-2 py-2.5 font-semibold">Admin</th>
-            <th className="px-2 py-2.5 font-semibold">Action</th>
-            <th className="px-2 py-2.5 font-semibold">Target</th>
-            <th className="px-2 py-2.5 font-semibold">Reason</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(data ?? []).length === 0 && (
-            <tr><td colSpan={5} className="px-2 py-8 text-center text-muted">No admin changes yet.</td></tr>
-          )}
-          {(data ?? []).map((a) => (
-            <tr key={a.id} className="border-t border-line align-top">
-              <td className="px-2 py-3 whitespace-nowrap text-muted">{dateTime(a.created_at)}</td>
-              <td className="px-2 py-3">{a.admin_email}</td>
-              <td className="px-2 py-3 font-semibold">{a.action.replaceAll("_", " ")}</td>
-              <td className="px-2 py-3 font-mono text-[13px]">{a.target_type}:{a.target_id.slice(0, 12)}</td>
-              <td className="px-2 py-3 text-muted">{a.reason ?? "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Card>
-  );
+  const sp = await searchParams;
+  const filters: ActivityFilters = {
+    actor: ACTORS.find((a) => a === sp.who) ?? "all",
+    q: String(sp.q ?? "").slice(0, 100),
+    page: Math.min(Math.max(Math.trunc(Number(sp.page)) || 1, 1), 1000),
+  };
+  return <ActivityView data={await listActivity(filters)} filters={filters} />;
 }
 
-export default function AuditPage() {
+export default function AuditPage({ searchParams }: { searchParams: Search }) {
   return (
     <>
-      <PageHeader title="Audit log" subtitle="Every manual change made in this console, newest first." />
+      <PageHeader title="Activity log" subtitle="What staff, hosts and guests did, in this console and in Chongdai. Newest first." />
       <Suspense fallback={<Loading />}>
-        <AuditContent />
+        <AuditContent searchParams={searchParams} />
       </Suspense>
     </>
   );
